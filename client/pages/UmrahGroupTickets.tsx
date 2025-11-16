@@ -333,7 +333,7 @@ export default function UmrahGroupTickets() {
     if (assignedCount > 0 && !forceDelete) {
       confirmMessage = `⚠️ সতর্কত���!\n\nএই গ্রুপ টিকেটে ${assignedCount}জন যাত্রী নিযুক্ত আছে।\n\nএটি ডিলিট করলে সকল যাত্রীর assignment মুছে যাবে।\n\nতবুও ডিলিট করতে চান?`;
     } else if (forceDelete) {
-      confirmMessage = `🔴 জোরপূর্বক ডিলিট!\n\nআপনি ${assignedCount}জন যাত্রী সহ এই গ্রুপ টিকেট মুছে ফেলতে চাচ্ছেন।\n\n⚠️ এই কাজটি পূর��বাবস্থায় ফেরানো যাবে না!\n\nনিশ্চিত করুন?`;
+      confirmMessage = `🔴 ���োরপূর্বক ডিলিট!\n\nআপনি ${assignedCount}জন যাত্রী সহ এই গ্রুপ টিকেট মুছে ফেলতে চাচ্ছেন।\n\n⚠️ এই কাজটি পূর��বাবস্থায় ফেরানো যাবে না!\n\nনিশ্চিত করুন?`;
     }
 
     if (!confirm(confirmMessage)) return;
@@ -386,7 +386,7 @@ export default function UmrahGroupTickets() {
       // This would need an API endpoint to get assigned passengers
       // For now, show a simple info dialog
       const confirmed = confirm(
-        `গ্রুপ টিকেট: ${groupName}\n\nনিযুক্ত যাত্রীদের তালিকা দেখতে চান?\n\n(নোট: এই গ্রুপ টিকেটে যাত্রী নিযুক্ত থাকার কারণে এটি ডিলিট করা যাবে না। প্রথমে যাত্রীদের অন্য গ্রুপে সরান বা unassign করুন।)`,
+        `গ্রুপ টিকেট: ${groupName}\n\nনিযুক্ত যাত্রীদের তালিকা দেখতে চান?\n\n(নোট: এই গ্রুপ টিকেটে যাত্রী নিযুক্ত থাকার কারণে এটি ডিলিট করা যাবে না। প্রথমে ���াত্রীদের অন্য গ্রুপে সরান বা unassign করুন।)`,
       );
 
       if (confirmed) {
@@ -573,10 +573,7 @@ export default function UmrahGroupTickets() {
                         {new Date(dateGroup.return_date).toLocaleDateString()}
                       </CardTitle>
                       <CardDescription className="font-body">
-                        {activeTab === "with-transport"
-                          ? "Transport সহ"
-                          : "Transport ছাড়া"}{" "}
-                        ওমরা প্যাকেজ
+                        Transport সহ ওমরা প্যাকেজ
                       </CardDescription>
                     </div>
                     <Button
