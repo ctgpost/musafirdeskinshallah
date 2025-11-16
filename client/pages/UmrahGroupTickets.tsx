@@ -290,7 +290,7 @@ export default function UmrahGroupTickets() {
   const resetForm = () => {
     setFormData({
       group_name: "",
-      package_type: activeTab,
+      package_type: "with-transport",
       departure_date: "",
       return_date: "",
       ticket_count: 0,
@@ -393,7 +393,7 @@ export default function UmrahGroupTickets() {
         toast({
           title: "তথ্য",
           description:
-            "যাত্রীদের বিস্তারিত তথ্যের জন্য Umrah Management সেকশনে যান।",
+            "যাত্রীদের বিস্তারিত তথ্যের জ���্য Umrah Management সেকশনে যান।",
         });
       }
     } catch (error) {
@@ -800,7 +800,7 @@ export default function UmrahGroupTickets() {
               {activeTab === "with-transport"
                 ? "Transport সহ"
                 : "Transport ছাড়া"}{" "}
-              ওমরা গ্রুপের জন্য টিকেট ক্রয়
+              ও��রা গ্রুপের জন্য টিকেট ক্রয়
             </DialogDescription>
           </DialogHeader>
 
