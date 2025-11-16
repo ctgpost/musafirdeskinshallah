@@ -345,31 +345,45 @@ export class TicketRepository {
     const id = uuidv4();
     const now = new Date().toISOString();
 
-    const stmt = db.prepare(`
-      INSERT INTO tickets (id, batch_id, flight_number, status, selling_price, aircraft, terminal, arrival_time, duration, available_seats, total_seats, locked_until, sold_by, sold_at, created_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `);
+    try {
+      const stmt = db.prepare(`
+        INSERT INTO tickets (id, batch_id, flight_number, status, selling_price, aircraft, terminal, arrival_time, duration, available_seats, total_seats, locked_until, sold_by, sold_at, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `);
 
-    stmt.run(
-      id,
-      ticketData.batch_id,
-      ticketData.flight_number,
-      ticketData.status,
-      ticketData.selling_price,
-      ticketData.aircraft,
-      ticketData.terminal,
-      ticketData.arrival_time,
-      ticketData.duration,
-      ticketData.available_seats,
-      ticketData.total_seats,
-      ticketData.locked_until,
-      ticketData.sold_by,
-      ticketData.sold_at,
-      now,
-      now,
-    );
+      const result = stmt.run(
+        id,
+        ticketData.batch_id,
+        ticketData.flight_number,
+        ticketData.status,
+        ticketData.selling_price,
+        ticketData.aircraft,
+        ticketData.terminal,
+        ticketData.arrival_time,
+        ticketData.duration,
+        ticketData.available_seats,
+        ticketData.total_seats,
+        ticketData.locked_until,
+        ticketData.sold_by,
+        ticketData.sold_at,
+        now,
+        now,
+      );
 
-    return db.prepare("SELECT * FROM tickets WHERE id = ?").get(id) as Ticket;
+      if (!result.changes) {
+        throw new Error("Failed to insert ticket - no rows affected");
+      }
+
+      const ticket = db.prepare("SELECT * FROM tickets WHERE id = ?").get(id) as Ticket | undefined;
+      if (!ticket) {
+        throw new Error(`Failed to retrieve newly created ticket with id ${id}`);
+      }
+
+      return ticket;
+    } catch (error) {
+      console.error("Error in TicketRepository.create():", error);
+      throw error;
+    }
   }
 
   static updateStatus(
