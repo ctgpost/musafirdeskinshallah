@@ -269,21 +269,26 @@ export interface TicketWithBatch extends Ticket {
 
 export class TicketRepository {
   static findAll(): TicketWithBatch[] {
-    return db
-      .prepare(
-        `
-      SELECT 
-        t.*,
-        tb.country_code, tb.airline_name, tb.flight_date, tb.flight_time, tb.buying_price, tb.agent_name,
-        c.name as country_name, c.flag as country_flag
-      FROM tickets t
-      JOIN ticket_batches tb ON t.batch_id = tb.id
-      JOIN countries c ON tb.country_code = c.code
-      ORDER BY t.created_at DESC
-    `,
-      )
-      .all()
-      .map(this.mapTicketWithBatch) as TicketWithBatch[];
+    try {
+      return db
+        .prepare(
+          `
+        SELECT
+          t.*,
+          tb.country_code, tb.airline_name, tb.flight_date, tb.flight_time, tb.buying_price, tb.agent_name,
+          c.name as country_name, c.flag as country_flag
+        FROM tickets t
+        JOIN ticket_batches tb ON t.batch_id = tb.id
+        LEFT JOIN countries c ON tb.country_code = c.code
+        ORDER BY t.created_at DESC
+      `,
+        )
+        .all()
+        .map(this.mapTicketWithBatch) as TicketWithBatch[];
+    } catch (error) {
+      console.error("Error in TicketRepository.findAll():", error);
+      return [];
+    }
   }
 
   static findById(id: string): TicketWithBatch | undefined {
