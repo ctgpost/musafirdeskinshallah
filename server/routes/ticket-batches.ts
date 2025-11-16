@@ -40,8 +40,13 @@ router.get(
       try {
         batches = TicketBatchRepository.findAll();
       } catch (repositoryError) {
-        console.error("Error retrieving batches from repository:", repositoryError);
-        throw new Error(`Failed to retrieve batches: ${(repositoryError as Error).message}`);
+        console.error(
+          "Error retrieving batches from repository:",
+          repositoryError,
+        );
+        throw new Error(
+          `Failed to retrieve batches: ${(repositoryError as Error).message}`,
+        );
       }
 
       // Apply filters
@@ -101,12 +106,16 @@ router.get(
               available_count: available,
               totalCost: batch.buying_price * batch.quantity,
               profit,
-              selling_price: soldTickets.length > 0
-                ? Math.round(totalRevenue / soldTickets.length)
-                : 0,
+              selling_price:
+                soldTickets.length > 0
+                  ? Math.round(totalRevenue / soldTickets.length)
+                  : 0,
             };
           } catch (batchStatError) {
-            console.error(`Error calculating stats for batch ${batch.id}:`, batchStatError);
+            console.error(
+              `Error calculating stats for batch ${batch.id}:`,
+              batchStatError,
+            );
             // Return batch with default stats if error occurs
             return {
               ...batch,
@@ -121,7 +130,9 @@ router.get(
         });
       } catch (statsError) {
         console.error("Error calculating batch statistics:", statsError);
-        throw new Error(`Failed to calculate statistics: ${(statsError as Error).message}`);
+        throw new Error(
+          `Failed to calculate statistics: ${(statsError as Error).message}`,
+        );
       }
 
       res.json({
@@ -134,7 +145,8 @@ router.get(
       });
     } catch (error) {
       console.error("Get ticket batches error:", error);
-      const errorMessage = error instanceof Error ? error.message : "Internal server error";
+      const errorMessage =
+        error instanceof Error ? error.message : "Internal server error";
       res.status(500).json({
         success: false,
         message: `Internal server error: ${errorMessage}`,
@@ -216,7 +228,9 @@ router.post(
         });
       } catch (batchError) {
         console.error("Failed to create ticket batch record:", batchError);
-        throw new Error(`Failed to create batch record: ${(batchError as Error).message}`);
+        throw new Error(
+          `Failed to create batch record: ${(batchError as Error).message}`,
+        );
       }
 
       // Create individual tickets for this batch
@@ -250,7 +264,10 @@ router.post(
                 batchData.country.toUpperCase(),
               );
             } catch (priceError) {
-              console.error(`Error calculating price for ticket ${i}:`, priceError);
+              console.error(
+                `Error calculating price for ticket ${i}:`,
+                priceError,
+              );
               sellingPrice = Math.round(batchData.buyingPrice * 1.3); // Fallback pricing
             }
 
@@ -282,22 +299,28 @@ router.post(
             }
           } catch (ticketError) {
             ticketCreationErrors++;
-            const errorMsg = ticketError instanceof Error ? ticketError.message : String(ticketError);
+            const errorMsg =
+              ticketError instanceof Error
+                ? ticketError.message
+                : String(ticketError);
             errorDetails.push(`Ticket ${i}: ${errorMsg}`);
             console.error(`Failed to create ticket ${i}:`, ticketError);
           }
         }
       } catch (batchTicketError) {
         console.error("Error during batch ticket creation:", batchTicketError);
-        throw new Error(`Failed during ticket creation: ${(batchTicketError as Error).message}`);
+        throw new Error(
+          `Failed during ticket creation: ${(batchTicketError as Error).message}`,
+        );
       }
 
       // Check if any tickets were created successfully
       if (createdTickets.length === 0) {
         console.error("No tickets were created for batch", batch.id);
-        const errorList = errorDetails.length > 0
-          ? ` Details: ${errorDetails.slice(0, 5).join("; ")}`
-          : "";
+        const errorList =
+          errorDetails.length > 0
+            ? ` Details: ${errorDetails.slice(0, 5).join("; ")}`
+            : "";
         throw new Error(`Failed to create any tickets for batch.${errorList}`);
       }
 
@@ -345,7 +368,8 @@ router.post(
         });
       }
 
-      const errorMessage = error instanceof Error ? error.message : "Internal server error";
+      const errorMessage =
+        error instanceof Error ? error.message : "Internal server error";
       res.status(500).json({
         success: false,
         message: `Internal server error: ${errorMessage}`,

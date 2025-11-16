@@ -388,9 +388,13 @@ export class TicketRepository {
         throw new Error("Failed to insert ticket - no rows affected");
       }
 
-      const ticket = db.prepare("SELECT * FROM tickets WHERE id = ?").get(id) as Ticket | undefined;
+      const ticket = db
+        .prepare("SELECT * FROM tickets WHERE id = ?")
+        .get(id) as Ticket | undefined;
       if (!ticket) {
-        throw new Error(`Failed to retrieve newly created ticket with id ${id}`);
+        throw new Error(
+          `Failed to retrieve newly created ticket with id ${id}`,
+        );
       }
 
       return ticket;
@@ -825,7 +829,9 @@ export class ActivityLogRepository {
         .get(id) as ActivityLog | undefined;
 
       if (!log) {
-        throw new Error(`Failed to retrieve newly created activity log with id ${id}`);
+        throw new Error(
+          `Failed to retrieve newly created activity log with id ${id}`,
+        );
       }
 
       return log;
