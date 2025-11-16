@@ -399,7 +399,7 @@ export default function UmrahGroupTickets() {
     } catch (error) {
       console.error("Error viewing passengers:", error);
       toast({
-        title: "ত্রুটি",
+        title: "ত্��ুটি",
         description: "যাত্রীদের তথ��য লোড করতে ব্যর্থ",
         variant: "destructive",
       });
@@ -692,7 +692,7 @@ export default function UmrahGroupTickets() {
                               </span>
                             </TableCell>
                             <TableCell>
-                              ৳{group.average_cost_per_ticket.toLocaleString()}
+                              ���{group.average_cost_per_ticket.toLocaleString()}
                             </TableCell>
                             <TableCell>
                               <div className="flex items-center space-x-2">
@@ -738,7 +738,7 @@ export default function UmrahGroupTickets() {
                                     group.ticket_count -
                                       group.remaining_tickets >
                                     0
-                                      ? "যাত্রী নিযুক্��� থাকায় ডিলিট করা যাবে না"
+                                      ? "যাত্রী নিযুক্�� থাকায় ডিলিট করা যাবে না"
                                       : "গ্রুপ টিকেট ডিলিট করুন"
                                   }
                                 >
@@ -794,7 +794,7 @@ export default function UmrahGroupTickets() {
                 : "New Group Ticket Purchase"}
             </DialogTitle>
             <DialogDescription>
-              {activeTab === "with-transport"
+              {true
                 ? "Transport সহ"
                 : "Transport ছাড়া"}{" "}
               ও��রা গ্রুপের জন্য টিকেট ক্রয়
