@@ -292,41 +292,51 @@ export class TicketRepository {
   }
 
   static findById(id: string): TicketWithBatch | undefined {
-    const result = db
-      .prepare(
-        `
-      SELECT 
-        t.*,
-        tb.country_code, tb.airline_name, tb.flight_date, tb.flight_time, tb.buying_price, tb.agent_name,
-        c.name as country_name, c.flag as country_flag
-      FROM tickets t
-      JOIN ticket_batches tb ON t.batch_id = tb.id
-      JOIN countries c ON tb.country_code = c.code
-      WHERE t.id = ?
-    `,
-      )
-      .get(id);
+    try {
+      const result = db
+        .prepare(
+          `
+        SELECT
+          t.*,
+          tb.country_code, tb.airline_name, tb.flight_date, tb.flight_time, tb.buying_price, tb.agent_name,
+          c.name as country_name, c.flag as country_flag
+        FROM tickets t
+        JOIN ticket_batches tb ON t.batch_id = tb.id
+        LEFT JOIN countries c ON tb.country_code = c.code
+        WHERE t.id = ?
+      `,
+        )
+        .get(id);
 
-    return result ? this.mapTicketWithBatch(result) : undefined;
+      return result ? this.mapTicketWithBatch(result) : undefined;
+    } catch (error) {
+      console.error("Error in TicketRepository.findById():", error);
+      return undefined;
+    }
   }
 
   static findByCountry(countryCode: string): TicketWithBatch[] {
-    return db
-      .prepare(
-        `
-      SELECT 
-        t.*,
-        tb.country_code, tb.airline_name, tb.flight_date, tb.flight_time, tb.buying_price, tb.agent_name,
-        c.name as country_name, c.flag as country_flag
-      FROM tickets t
-      JOIN ticket_batches tb ON t.batch_id = tb.id
-      JOIN countries c ON tb.country_code = c.code
-      WHERE tb.country_code = ?
-      ORDER BY t.created_at DESC
-    `,
-      )
-      .all(countryCode)
-      .map(this.mapTicketWithBatch) as TicketWithBatch[];
+    try {
+      return db
+        .prepare(
+          `
+        SELECT
+          t.*,
+          tb.country_code, tb.airline_name, tb.flight_date, tb.flight_time, tb.buying_price, tb.agent_name,
+          c.name as country_name, c.flag as country_flag
+        FROM tickets t
+        JOIN ticket_batches tb ON t.batch_id = tb.id
+        LEFT JOIN countries c ON tb.country_code = c.code
+        WHERE tb.country_code = ?
+        ORDER BY t.created_at DESC
+      `,
+        )
+        .all(countryCode)
+        .map(this.mapTicketWithBatch) as TicketWithBatch[];
+    } catch (error) {
+      console.error("Error in TicketRepository.findByCountry():", error);
+      return [];
+    }
   }
 
   static create(
