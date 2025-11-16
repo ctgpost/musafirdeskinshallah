@@ -738,7 +738,7 @@ export default function UmrahGroupTickets() {
                                     group.ticket_count -
                                       group.remaining_tickets >
                                     0
-                                      ? "যাত্রী নিযুক্�� থাকায় ডিলিট করা যাবে না"
+                                      ? "যাত্রী নিযুক্��� থাকায় ডিলিট করা যাবে না"
                                       : "গ্রুপ টিকেট ডিলিট করুন"
                                   }
                                 >
@@ -767,7 +767,7 @@ export default function UmrahGroupTickets() {
             </h3>
             <p className="text-foreground/70 font-body mb-4">
               Start by creating your first group ticket purchase for{" "}
-              {activeTab === "with-transport"
+              {true
                 ? "transport সহ"
                 : "transport ছাড��া"}{" "}
               Umrah packages.
