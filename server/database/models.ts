@@ -798,26 +798,41 @@ export class ActivityLogRepository {
     const id = uuidv4();
     const now = new Date().toISOString();
 
-    const stmt = db.prepare(`
-      INSERT INTO activity_logs (id, user_id, action, entity_type, entity_id, details, ip_address, user_agent, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `);
+    try {
+      const stmt = db.prepare(`
+        INSERT INTO activity_logs (id, user_id, action, entity_type, entity_id, details, ip_address, user_agent, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `);
 
-    stmt.run(
-      id,
-      logData.user_id,
-      logData.action,
-      logData.entity_type,
-      logData.entity_id,
-      logData.details,
-      logData.ip_address,
-      logData.user_agent,
-      now,
-    );
+      const result = stmt.run(
+        id,
+        logData.user_id,
+        logData.action,
+        logData.entity_type,
+        logData.entity_id,
+        logData.details,
+        logData.ip_address,
+        logData.user_agent,
+        now,
+      );
 
-    return db
-      .prepare("SELECT * FROM activity_logs WHERE id = ?")
-      .get(id) as ActivityLog;
+      if (!result.changes) {
+        throw new Error("Failed to insert activity log - no rows affected");
+      }
+
+      const log = db
+        .prepare("SELECT * FROM activity_logs WHERE id = ?")
+        .get(id) as ActivityLog | undefined;
+
+      if (!log) {
+        throw new Error(`Failed to retrieve newly created activity log with id ${id}`);
+      }
+
+      return log;
+    } catch (error) {
+      console.error("Error in ActivityLogRepository.create():", error);
+      throw error;
+    }
   }
 
   static findByUser(userId: string, limit: number = 50): ActivityLog[] {
