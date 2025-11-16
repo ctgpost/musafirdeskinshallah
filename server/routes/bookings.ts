@@ -21,15 +21,15 @@ const createBookingSchema = z.object({
   ticketId: z.string().min(1, "Ticket ID is required"),
   agentInfo: z.object({
     name: z.string().min(1, "Agent name is required"),
-    phone: z.string().optional(),
-    email: z.string().email().optional(),
+    phone: z.string().transform(val => val.trim() || undefined).optional(),
+    email: z.string().transform(val => val.trim() || undefined).pipe(z.string().email().optional()),
   }),
   passengerInfo: z.object({
     name: z.string().min(1, "Passenger name is required"),
     passportNo: z.string().min(1, "Passport number is required"),
     phone: z.string().min(1, "Passenger phone is required"),
     paxCount: z.number().min(1).max(1, "Only 1 passenger allowed per ticket"),
-    email: z.string().email().optional(),
+    email: z.string().transform(val => val.trim() || undefined).pipe(z.string().email().optional()),
   }),
   sellingPrice: z.number().min(0, "Selling price must be positive"),
   paymentType: z.enum(["full", "partial"]),
