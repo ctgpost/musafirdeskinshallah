@@ -36,7 +36,13 @@ router.get(
     try {
       const { country, airline, dateFrom, dateTo } = req.query;
 
-      let batches = TicketBatchRepository.findAll();
+      let batches;
+      try {
+        batches = TicketBatchRepository.findAll();
+      } catch (repositoryError) {
+        console.error("Error retrieving batches from repository:", repositoryError);
+        throw new Error(`Failed to retrieve batches: ${(repositoryError as Error).message}`);
+      }
 
       // Apply filters
       if (country) {
@@ -60,40 +66,63 @@ router.get(
       }
 
       // Get ticket statistics for each batch
-      const batchesWithStats = batches.map((batch) => {
-        const tickets = TicketRepository.findAll().filter(
-          (ticket) => ticket.batch_id === batch.id,
-        );
-        const sold = tickets.filter(
-          (ticket) => ticket.status === "sold",
-        ).length;
-        const locked = tickets.filter(
-          (ticket) => ticket.status === "locked",
-        ).length;
-        const available = tickets.filter(
-          (ticket) => ticket.status === "available",
-        ).length;
+      let batchesWithStats = [];
+      try {
+        batchesWithStats = batches.map((batch) => {
+          try {
+            const tickets = TicketRepository.findAll().filter(
+              (ticket) => ticket.batch_id === batch.id,
+            );
+            const sold = tickets.filter(
+              (ticket) => ticket.status === "sold",
+            ).length;
+            const locked = tickets.filter(
+              (ticket) => ticket.status === "locked",
+            ).length;
+            const available = tickets.filter(
+              (ticket) => ticket.status === "available",
+            ).length;
 
-        // Calculate profit
-        const soldTickets = tickets.filter(
-          (ticket) => ticket.status === "sold",
-        );
-        const totalRevenue = soldTickets.reduce(
-          (sum, ticket) => sum + ticket.selling_price,
-          0,
-        );
-        const totalCost = sold * batch.buying_price;
-        const profit = totalRevenue - totalCost;
+            // Calculate profit
+            const soldTickets = tickets.filter(
+              (ticket) => ticket.status === "sold",
+            );
+            const totalRevenue = soldTickets.reduce(
+              (sum, ticket) => sum + ticket.selling_price,
+              0,
+            );
+            const totalCost = sold * batch.buying_price;
+            const profit = totalRevenue - totalCost;
 
-        return {
-          ...batch,
-          sold,
-          locked,
-          available,
-          totalCost: batch.buying_price * batch.quantity,
-          profit,
-        };
-      });
+            return {
+              ...batch,
+              sold_count: sold,
+              locked_count: locked,
+              available_count: available,
+              totalCost: batch.buying_price * batch.quantity,
+              profit,
+              selling_price: soldTickets.length > 0
+                ? Math.round(totalRevenue / soldTickets.length)
+                : 0,
+            };
+          } catch (batchStatError) {
+            console.error(`Error calculating stats for batch ${batch.id}:`, batchStatError);
+            // Return batch with default stats if error occurs
+            return {
+              ...batch,
+              sold_count: 0,
+              locked_count: 0,
+              available_count: batch.quantity,
+              totalCost: batch.buying_price * batch.quantity,
+              profit: 0,
+              selling_price: 0,
+            };
+          }
+        });
+      } catch (statsError) {
+        console.error("Error calculating batch statistics:", statsError);
+        throw new Error(`Failed to calculate statistics: ${(statsError as Error).message}`);
+      }
 
       res.json({
         success: true,
@@ -105,9 +134,10 @@ router.get(
       });
     } catch (error) {
       console.error("Get ticket batches error:", error);
+      const errorMessage = error instanceof Error ? error.message : "Internal server error";
       res.status(500).json({
         success: false,
-        message: "Internal server error",
+        message: `Internal server error: ${errorMessage}`,
       });
     }
   },
