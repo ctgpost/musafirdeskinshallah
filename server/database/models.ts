@@ -191,29 +191,43 @@ export class TicketBatchRepository {
     const id = uuidv4();
     const now = new Date().toISOString();
 
-    const stmt = db.prepare(`
-      INSERT INTO ticket_batches (id, country_code, airline_name, flight_date, flight_time, buying_price, quantity, agent_name, agent_contact, agent_address, remarks, document_url, created_by, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `);
+    try {
+      const stmt = db.prepare(`
+        INSERT INTO ticket_batches (id, country_code, airline_name, flight_date, flight_time, buying_price, quantity, agent_name, agent_contact, agent_address, remarks, document_url, created_by, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `);
 
-    stmt.run(
-      id,
-      batchData.country_code,
-      batchData.airline_name,
-      batchData.flight_date,
-      batchData.flight_time,
-      batchData.buying_price,
-      batchData.quantity,
-      batchData.agent_name,
-      batchData.agent_contact,
-      batchData.agent_address,
-      batchData.remarks,
-      batchData.document_url,
-      batchData.created_by,
-      now,
-    );
+      const result = stmt.run(
+        id,
+        batchData.country_code,
+        batchData.airline_name,
+        batchData.flight_date,
+        batchData.flight_time,
+        batchData.buying_price,
+        batchData.quantity,
+        batchData.agent_name,
+        batchData.agent_contact,
+        batchData.agent_address,
+        batchData.remarks,
+        batchData.document_url,
+        batchData.created_by,
+        now,
+      );
 
-    return this.findById(id)!;
+      if (!result.changes) {
+        throw new Error("Failed to insert batch - no rows affected");
+      }
+
+      const batch = this.findById(id);
+      if (!batch) {
+        throw new Error(`Failed to retrieve newly created batch with id ${id}`);
+      }
+
+      return batch;
+    } catch (error) {
+      console.error("Error in TicketBatchRepository.create():", error);
+      throw error;
+    }
   }
 
   static getStatsByCountry(): Array<{
