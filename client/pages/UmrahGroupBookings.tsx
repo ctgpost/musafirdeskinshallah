@@ -162,7 +162,11 @@ export default function UmrahGroupBookings() {
       return;
     }
 
-    if (!formData.passengerName.trim() || !formData.passportNo.trim() || !formData.passengerPhone.trim()) {
+    if (
+      !formData.passengerName.trim() ||
+      !formData.passportNo.trim() ||
+      !formData.passengerPhone.trim()
+    ) {
       toast({
         title: "Validation Error",
         description: "Please fill in all required fields",
@@ -200,7 +204,8 @@ export default function UmrahGroupBookings() {
       console.error("Booking error:", error);
       toast({
         title: "Error",
-        description: error instanceof Error ? error.message : "Failed to create booking",
+        description:
+          error instanceof Error ? error.message : "Failed to create booking",
         variant: "destructive",
       });
     } finally {
@@ -241,9 +246,10 @@ export default function UmrahGroupBookings() {
     return (booked / group.ticket_count) * 100;
   };
 
-  const filteredGroups = groupTickets.filter((group) =>
-    group.group_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    group.agent_name.toLowerCase().includes(searchTerm.toLowerCase())
+  const filteredGroups = groupTickets.filter(
+    (group) =>
+      group.group_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      group.agent_name.toLowerCase().includes(searchTerm.toLowerCase()),
   );
 
   if (!user || !hasPermission("manage_umrah")) {
@@ -264,8 +270,12 @@ export default function UmrahGroupBookings() {
               <Users className="h-6 w-6 text-white" />
             </div>
             <div>
-              <h1 className="text-3xl font-bold font-heading">Umrah Group Bookings</h1>
-              <p className="text-foreground/70 font-body">Manage passenger bookings for Umrah group tickets</p>
+              <h1 className="text-3xl font-bold font-heading">
+                Umrah Group Bookings
+              </h1>
+              <p className="text-foreground/70 font-body">
+                Manage passenger bookings for Umrah group tickets
+              </p>
             </div>
           </div>
         </div>
@@ -282,8 +292,12 @@ export default function UmrahGroupBookings() {
           <CardContent className="pt-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-body text-foreground/70">Total Groups</p>
-                <p className="text-2xl font-heading font-bold">{groupTickets.length}</p>
+                <p className="text-sm font-body text-foreground/70">
+                  Total Groups
+                </p>
+                <p className="text-2xl font-heading font-bold">
+                  {groupTickets.length}
+                </p>
               </div>
               <Package className="h-8 w-8 text-blue-500" />
             </div>
@@ -294,7 +308,9 @@ export default function UmrahGroupBookings() {
           <CardContent className="pt-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-body text-foreground/70">Total Tickets</p>
+                <p className="text-sm font-body text-foreground/70">
+                  Total Tickets
+                </p>
                 <p className="text-2xl font-heading font-bold">
                   {groupTickets.reduce((sum, g) => sum + g.ticket_count, 0)}
                 </p>
@@ -308,8 +324,12 @@ export default function UmrahGroupBookings() {
           <CardContent className="pt-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-body text-foreground/70">Total Bookings</p>
-                <p className="text-2xl font-heading font-bold">{bookings.length}</p>
+                <p className="text-sm font-body text-foreground/70">
+                  Total Bookings
+                </p>
+                <p className="text-2xl font-heading font-bold">
+                  {bookings.length}
+                </p>
               </div>
               <CheckCircle className="h-8 w-8 text-purple-500" />
             </div>
@@ -320,9 +340,13 @@ export default function UmrahGroupBookings() {
           <CardContent className="pt-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-body text-foreground/70">Total Investment</p>
+                <p className="text-sm font-body text-foreground/70">
+                  Total Investment
+                </p>
                 <p className="text-2xl font-heading font-bold">
-                  {formatCurrency(groupTickets.reduce((sum, g) => sum + g.total_cost, 0))}
+                  {formatCurrency(
+                    groupTickets.reduce((sum, g) => sum + g.total_cost, 0),
+                  )}
                 </p>
               </div>
               <TrendingUp className="h-8 w-8 text-orange-500" />
@@ -353,7 +377,9 @@ export default function UmrahGroupBookings() {
         <div className="flex items-center justify-center py-12">
           <div className="text-center">
             <div className="w-8 h-8 border-2 border-primary/30 border-t-primary rounded-full animate-spin mx-auto mb-4"></div>
-            <p className="text-foreground/70 font-body">Loading group tickets...</p>
+            <p className="text-foreground/70 font-body">
+              Loading group tickets...
+            </p>
           </div>
         </div>
       ) : filteredGroups.length === 0 ? (
@@ -364,7 +390,9 @@ export default function UmrahGroupBookings() {
               No Groups Found
             </h3>
             <p className="text-foreground/70 font-body">
-              {searchTerm ? "Try adjusting your search criteria." : "No Umrah group tickets available."}
+              {searchTerm
+                ? "Try adjusting your search criteria."
+                : "No Umrah group tickets available."}
             </p>
           </CardContent>
         </Card>
@@ -389,14 +417,19 @@ export default function UmrahGroupBookings() {
                         <CardTitle className="flex items-center gap-2">
                           {group.group_name}
                           {quotaFull && (
-                            <Badge className="bg-green-500 text-white">Quota Full</Badge>
+                            <Badge className="bg-green-500 text-white">
+                              Quota Full
+                            </Badge>
                           )}
                         </CardTitle>
                         <CardDescription className="mt-2">
                           <div className="flex flex-wrap gap-4 text-sm">
                             <span className="flex items-center gap-1">
                               <Calendar className="h-4 w-4" />
-                              {new Date(group.departure_date).toLocaleDateString()} to{" "}
+                              {new Date(
+                                group.departure_date,
+                              ).toLocaleDateString()}{" "}
+                              to{" "}
                               {new Date(group.return_date).toLocaleDateString()}
                             </span>
                             <span className="flex items-center gap-1">
@@ -461,7 +494,8 @@ export default function UmrahGroupBookings() {
                           Booking Progress
                         </span>
                         <span className="text-sm font-body text-foreground/70">
-                          {group.ticket_count - (group.remaining_tickets || 0)} / {group.ticket_count}
+                          {group.ticket_count - (group.remaining_tickets || 0)}{" "}
+                          / {group.ticket_count}
                         </span>
                       </div>
                       <Progress value={quotaPercentage} className="h-3" />
@@ -470,19 +504,25 @@ export default function UmrahGroupBookings() {
                     {/* Financial Info */}
                     <div className="grid grid-cols-3 gap-4 pt-4 border-t">
                       <div>
-                        <p className="text-xs font-body text-foreground/70">Total Cost</p>
+                        <p className="text-xs font-body text-foreground/70">
+                          Total Cost
+                        </p>
                         <p className="text-lg font-heading font-bold">
                           {formatCurrency(group.total_cost)}
                         </p>
                       </div>
                       <div>
-                        <p className="text-xs font-body text-foreground/70">Cost per Ticket</p>
+                        <p className="text-xs font-body text-foreground/70">
+                          Cost per Ticket
+                        </p>
                         <p className="text-lg font-heading font-bold">
                           {formatCurrency(group.average_cost_per_ticket)}
                         </p>
                       </div>
                       <div>
-                        <p className="text-xs font-body text-foreground/70">Available Tickets</p>
+                        <p className="text-xs font-body text-foreground/70">
+                          Available Tickets
+                        </p>
                         <p className="text-lg font-heading font-bold text-blue-600">
                           {group.remaining_tickets || 0}
                         </p>
@@ -508,11 +548,19 @@ export default function UmrahGroupBookings() {
                             <TableBody>
                               {groupBookings.map((booking) => (
                                 <TableRow key={booking.id}>
-                                  <TableCell className="font-body">{booking.passenger_name}</TableCell>
-                                  <TableCell className="font-body">{booking.passenger_passport}</TableCell>
-                                  <TableCell className="font-body">{booking.passenger_phone}</TableCell>
+                                  <TableCell className="font-body">
+                                    {booking.passenger_name}
+                                  </TableCell>
+                                  <TableCell className="font-body">
+                                    {booking.passenger_passport}
+                                  </TableCell>
+                                  <TableCell className="font-body">
+                                    {booking.passenger_phone}
+                                  </TableCell>
                                   <TableCell className="font-body text-foreground/70">
-                                    {new Date(booking.assigned_at).toLocaleDateString()}
+                                    {new Date(
+                                      booking.assigned_at,
+                                    ).toLocaleDateString()}
                                   </TableCell>
                                 </TableRow>
                               ))}
@@ -529,7 +577,9 @@ export default function UmrahGroupBookings() {
                           <FileText className="h-4 w-4" />
                           Notes
                         </p>
-                        <p className="text-sm font-body text-foreground/70">{group.purchase_notes}</p>
+                        <p className="text-sm font-body text-foreground/70">
+                          {group.purchase_notes}
+                        </p>
                       </div>
                     )}
                   </CardContent>
@@ -548,7 +598,8 @@ export default function UmrahGroupBookings() {
             <DialogDescription>
               {selectedGroup && (
                 <>
-                  Group: <strong>{selectedGroup.group_name}</strong> | Available Tickets:{" "}
+                  Group: <strong>{selectedGroup.group_name}</strong> | Available
+                  Tickets:{" "}
                   <strong>{selectedGroup.remaining_tickets || 0}</strong>
                 </>
               )}
@@ -558,7 +609,9 @@ export default function UmrahGroupBookings() {
           <form onSubmit={handleBookingSubmit} className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label className="font-body font-semibold">Passenger Name *</Label>
+                <Label className="font-body font-semibold">
+                  Passenger Name *
+                </Label>
                 <Input
                   value={formData.passengerName}
                   onChange={(e) =>
@@ -571,7 +624,9 @@ export default function UmrahGroupBookings() {
               </div>
 
               <div className="space-y-2">
-                <Label className="font-body font-semibold">Passport Number *</Label>
+                <Label className="font-body font-semibold">
+                  Passport Number *
+                </Label>
                 <Input
                   value={formData.passportNo}
                   onChange={(e) =>
@@ -584,7 +639,9 @@ export default function UmrahGroupBookings() {
               </div>
 
               <div className="space-y-2">
-                <Label className="font-body font-semibold">Phone Number *</Label>
+                <Label className="font-body font-semibold">
+                  Phone Number *
+                </Label>
                 <Input
                   value={formData.passengerPhone}
                   onChange={(e) =>
@@ -611,7 +668,9 @@ export default function UmrahGroupBookings() {
             </div>
 
             <div className="space-y-2">
-              <Label className="font-body font-semibold">Special Requests</Label>
+              <Label className="font-body font-semibold">
+                Special Requests
+              </Label>
               <Textarea
                 value={formData.specialRequests}
                 onChange={(e) =>
