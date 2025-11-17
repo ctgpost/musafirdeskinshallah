@@ -45,6 +45,7 @@ import CountryTickets from "./pages/CountryTickets";
 import AdminBuying from "./pages/AdminBuying";
 import Bookings from "./pages/Bookings";
 import UmrahManagement from "./pages/UmrahManagement";
+import UmrahGroupBookings from "./pages/UmrahGroupBookings";
 import Settings from "./pages/Settings";
 import Reports from "./pages/Reports";
 import CountriesDemo from "./pages/CountriesDemo";
