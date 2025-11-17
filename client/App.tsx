@@ -153,6 +153,15 @@ const App = () => (
                 />
 
                 <Route
+                  path="/umrah/group-bookings"
+                  element={
+                    <Layout>
+                      <UmrahGroupBookings />
+                    </Layout>
+                  }
+                />
+
+                <Route
                   path="/settings"
                   element={
                     <Layout>
