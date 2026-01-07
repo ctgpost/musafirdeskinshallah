@@ -16,20 +16,26 @@ const router = Router();
 // Apply authentication to all routes
 router.use(authenticate);
 
+// Custom validator for optional email that accepts empty strings
+const optionalEmail = z.string().refine(
+  (val) => val === "" || z.string().email().safeParse(val).success,
+  "Invalid email format"
+).optional();
+
 // Schema for creating booking
 const createBookingSchema = z.object({
   ticketId: z.string().min(1, "Ticket ID is required"),
   agentInfo: z.object({
     name: z.string().min(1, "Agent name is required"),
     phone: z.string().optional(),
-    email: z.string().email().optional(),
+    email: optionalEmail,
   }),
   passengerInfo: z.object({
     name: z.string().min(1, "Passenger name is required"),
     passportNo: z.string().min(1, "Passport number is required"),
     phone: z.string().min(1, "Passenger phone is required"),
     paxCount: z.number().min(1).max(1, "Only 1 passenger allowed per ticket"),
-    email: z.string().email().optional(),
+    email: optionalEmail,
   }),
   sellingPrice: z.number().min(0, "Selling price must be positive"),
   paymentType: z.enum(["full", "partial"]),

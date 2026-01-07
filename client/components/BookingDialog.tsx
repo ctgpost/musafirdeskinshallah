@@ -87,23 +87,29 @@ export function BookingDialog({
       await onSubmit({
         ticketId: ticket?.id,
         agentInfo: {
-          name: formData.agentName,
-          phone: formData.agentPhone,
-          email: formData.agentEmail,
+          name: formData.agentName.trim(),
+          phone: formData.agentPhone.trim() || undefined,
+          email: formData.agentEmail.trim() || "",
         },
         passengerInfo: {
-          name: formData.passengerName,
-          passportNo: formData.passportNo,
-          phone: formData.passengerPhone,
-          email: formData.passengerEmail,
+          name: formData.passengerName.trim(),
+          passportNo: formData.passportNo.trim(),
+          phone: formData.passengerPhone.trim(),
+          email: formData.passengerEmail.trim() || "",
           paxCount: 1, // Always 1 passenger per ticket
         },
         sellingPrice: formData.sellingPrice,
         paymentType: formData.paymentType,
         partialAmount: formData.partialAmount,
         paymentMethod: formData.paymentMethod,
-        paymentDetails: formData.paymentDetails,
-        comments: `${formData.comments} | Emergency: ${formData.emergencyContact} | Special: ${formData.specialRequests}`,
+        paymentDetails: formData.paymentDetails.trim() || undefined,
+        comments: [
+          formData.comments.trim(),
+          formData.emergencyContact.trim() && `Emergency: ${formData.emergencyContact.trim()}`,
+          formData.specialRequests.trim() && `Special: ${formData.specialRequests.trim()}`,
+        ]
+          .filter(Boolean)
+          .join(" | ") || undefined,
       });
     } catch (error) {
       console.error("Booking submission failed:", error);

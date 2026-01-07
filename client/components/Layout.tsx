@@ -69,6 +69,12 @@ export default function Layout({ children }: LayoutProps) {
       icon: <MapPin className="h-4 w-4" />,
     },
     {
+      path: "/umrah/group-bookings",
+      label: "Umrah Group Bookings",
+      icon: <Package className="h-4 w-4" />,
+      permission: "manage_umrah",
+    },
+    {
       path: "/admin/buying",
       label: "Buy Tickets",
       icon: <ShoppingCart className="h-4 w-4" />,

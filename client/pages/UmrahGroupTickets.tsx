@@ -290,7 +290,7 @@ export default function UmrahGroupTickets() {
   const resetForm = () => {
     setFormData({
       group_name: "",
-      package_type: activeTab,
+      package_type: "with-transport",
       departure_date: "",
       return_date: "",
       ticket_count: 0,
@@ -333,7 +333,7 @@ export default function UmrahGroupTickets() {
     if (assignedCount > 0 && !forceDelete) {
       confirmMessage = `⚠️ সতর্কত���!\n\nএই গ্রুপ টিকেটে ${assignedCount}জন যাত্রী নিযুক্ত আছে।\n\nএটি ডিলিট করলে সকল যাত্রীর assignment মুছে যাবে।\n\nতবুও ডিলিট করতে চান?`;
     } else if (forceDelete) {
-      confirmMessage = `🔴 জোরপূর্বক ডিলিট!\n\nআপনি ${assignedCount}জন যাত্রী সহ এই গ্রুপ টিকেট মুছে ফেলতে চাচ্ছেন।\n\n⚠️ এই কাজটি পূর��বাবস্থায় ফেরানো যাবে না!\n\nনিশ্চিত করুন?`;
+      confirmMessage = `🔴 ���োরপূর্বক ডিলিট!\n\nআপনি ${assignedCount}জন যাত্রী সহ এই গ্রুপ টিকেট মুছে ফেলতে চাচ্ছেন।\n\n⚠️ এই কাজটি পূর��বাবস্থায় ফেরানো যাবে না!\n\nনিশ্চিত করুন?`;
     }
 
     if (!confirm(confirmMessage)) return;
@@ -386,20 +386,20 @@ export default function UmrahGroupTickets() {
       // This would need an API endpoint to get assigned passengers
       // For now, show a simple info dialog
       const confirmed = confirm(
-        `গ্রুপ টিকেট: ${groupName}\n\nনিযুক্ত যাত্রীদের তালিকা দেখতে চান?\n\n(নোট: এই গ্রুপ টিকেটে যাত্রী নিযুক্ত থাকার কারণে এটি ডিলিট করা যাবে না। প্রথমে যাত্রীদের অন্য গ্রুপে সরান বা unassign করুন।)`,
+        `গ্রুপ টিকেট: ${groupName}\n\nনিযুক্ত যাত্রীদের তালিকা দেখতে চান?\n\n(নোট: এই গ্রুপ টিকেটে যাত্রী নিযুক্ত থাকার কারণে এটি ডিলিট করা যাবে না। প্রথমে ���াত্রীদের অন্য গ্রুপে সরান বা unassign করুন।)`,
       );
 
       if (confirmed) {
         toast({
           title: "তথ্য",
           description:
-            "যাত্রীদের বিস্তারিত তথ্যের জন্য Umrah Management সেকশনে যান।",
+            "যাত্রীদের বিস্তারিত তথ্যের জ���্য Umrah Management সেকশনে যান।",
         });
       }
     } catch (error) {
       console.error("Error viewing passengers:", error);
       toast({
-        title: "ত্রুটি",
+        title: "ত্��ুটি",
         description: "যাত্রীদের তথ��য লোড করতে ব্যর্থ",
         variant: "destructive",
       });
@@ -573,10 +573,7 @@ export default function UmrahGroupTickets() {
                         {new Date(dateGroup.return_date).toLocaleDateString()}
                       </CardTitle>
                       <CardDescription className="font-body">
-                        {activeTab === "with-transport"
-                          ? "Transport সহ"
-                          : "Transport ছাড়া"}{" "}
-                        ওমরা প্যাকেজ
+                        Transport সহ ওমরা প্যাকেজ
                       </CardDescription>
                     </div>
                     <Button
@@ -695,7 +692,7 @@ export default function UmrahGroupTickets() {
                               </span>
                             </TableCell>
                             <TableCell>
-                              ৳{group.average_cost_per_ticket.toLocaleString()}
+                              ���{group.average_cost_per_ticket.toLocaleString()}
                             </TableCell>
                             <TableCell>
                               <div className="flex items-center space-x-2">
@@ -770,7 +767,7 @@ export default function UmrahGroupTickets() {
             </h3>
             <p className="text-foreground/70 font-body mb-4">
               Start by creating your first group ticket purchase for{" "}
-              {activeTab === "with-transport"
+              {true
                 ? "transport সহ"
                 : "transport ছাড��া"}{" "}
               Umrah packages.
@@ -797,10 +794,10 @@ export default function UmrahGroupTickets() {
                 : "New Group Ticket Purchase"}
             </DialogTitle>
             <DialogDescription>
-              {activeTab === "with-transport"
+              {true
                 ? "Transport সহ"
                 : "Transport ছাড়া"}{" "}
-              ওমরা গ্রুপের জন্য টিকেট ক্রয়
+              ও��রা গ্রুপের জন্য টিকেট ক্রয়
             </DialogDescription>
           </DialogHeader>
 

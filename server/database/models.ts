@@ -191,29 +191,43 @@ export class TicketBatchRepository {
     const id = uuidv4();
     const now = new Date().toISOString();
 
-    const stmt = db.prepare(`
-      INSERT INTO ticket_batches (id, country_code, airline_name, flight_date, flight_time, buying_price, quantity, agent_name, agent_contact, agent_address, remarks, document_url, created_by, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `);
+    try {
+      const stmt = db.prepare(`
+        INSERT INTO ticket_batches (id, country_code, airline_name, flight_date, flight_time, buying_price, quantity, agent_name, agent_contact, agent_address, remarks, document_url, created_by, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `);
 
-    stmt.run(
-      id,
-      batchData.country_code,
-      batchData.airline_name,
-      batchData.flight_date,
-      batchData.flight_time,
-      batchData.buying_price,
-      batchData.quantity,
-      batchData.agent_name,
-      batchData.agent_contact,
-      batchData.agent_address,
-      batchData.remarks,
-      batchData.document_url,
-      batchData.created_by,
-      now,
-    );
+      const result = stmt.run(
+        id,
+        batchData.country_code,
+        batchData.airline_name,
+        batchData.flight_date,
+        batchData.flight_time,
+        batchData.buying_price,
+        batchData.quantity,
+        batchData.agent_name,
+        batchData.agent_contact,
+        batchData.agent_address,
+        batchData.remarks,
+        batchData.document_url,
+        batchData.created_by,
+        now,
+      );
 
-    return this.findById(id)!;
+      if (!result.changes) {
+        throw new Error("Failed to insert batch - no rows affected");
+      }
+
+      const batch = this.findById(id);
+      if (!batch) {
+        throw new Error(`Failed to retrieve newly created batch with id ${id}`);
+      }
+
+      return batch;
+    } catch (error) {
+      console.error("Error in TicketBatchRepository.create():", error);
+      throw error;
+    }
   }
 
   static getStatsByCountry(): Array<{
@@ -269,59 +283,74 @@ export interface TicketWithBatch extends Ticket {
 
 export class TicketRepository {
   static findAll(): TicketWithBatch[] {
-    return db
-      .prepare(
-        `
-      SELECT 
-        t.*,
-        tb.country_code, tb.airline_name, tb.flight_date, tb.flight_time, tb.buying_price, tb.agent_name,
-        c.name as country_name, c.flag as country_flag
-      FROM tickets t
-      JOIN ticket_batches tb ON t.batch_id = tb.id
-      JOIN countries c ON tb.country_code = c.code
-      ORDER BY t.created_at DESC
-    `,
-      )
-      .all()
-      .map(this.mapTicketWithBatch) as TicketWithBatch[];
+    try {
+      return db
+        .prepare(
+          `
+        SELECT
+          t.*,
+          tb.country_code, tb.airline_name, tb.flight_date, tb.flight_time, tb.buying_price, tb.agent_name,
+          c.name as country_name, c.flag as country_flag
+        FROM tickets t
+        JOIN ticket_batches tb ON t.batch_id = tb.id
+        LEFT JOIN countries c ON tb.country_code = c.code
+        ORDER BY t.created_at DESC
+      `,
+        )
+        .all()
+        .map(this.mapTicketWithBatch) as TicketWithBatch[];
+    } catch (error) {
+      console.error("Error in TicketRepository.findAll():", error);
+      return [];
+    }
   }
 
   static findById(id: string): TicketWithBatch | undefined {
-    const result = db
-      .prepare(
-        `
-      SELECT 
-        t.*,
-        tb.country_code, tb.airline_name, tb.flight_date, tb.flight_time, tb.buying_price, tb.agent_name,
-        c.name as country_name, c.flag as country_flag
-      FROM tickets t
-      JOIN ticket_batches tb ON t.batch_id = tb.id
-      JOIN countries c ON tb.country_code = c.code
-      WHERE t.id = ?
-    `,
-      )
-      .get(id);
+    try {
+      const result = db
+        .prepare(
+          `
+        SELECT
+          t.*,
+          tb.country_code, tb.airline_name, tb.flight_date, tb.flight_time, tb.buying_price, tb.agent_name,
+          c.name as country_name, c.flag as country_flag
+        FROM tickets t
+        JOIN ticket_batches tb ON t.batch_id = tb.id
+        LEFT JOIN countries c ON tb.country_code = c.code
+        WHERE t.id = ?
+      `,
+        )
+        .get(id);
 
-    return result ? this.mapTicketWithBatch(result) : undefined;
+      return result ? this.mapTicketWithBatch(result) : undefined;
+    } catch (error) {
+      console.error("Error in TicketRepository.findById():", error);
+      return undefined;
+    }
   }
 
   static findByCountry(countryCode: string): TicketWithBatch[] {
-    return db
-      .prepare(
-        `
-      SELECT 
-        t.*,
-        tb.country_code, tb.airline_name, tb.flight_date, tb.flight_time, tb.buying_price, tb.agent_name,
-        c.name as country_name, c.flag as country_flag
-      FROM tickets t
-      JOIN ticket_batches tb ON t.batch_id = tb.id
-      JOIN countries c ON tb.country_code = c.code
-      WHERE tb.country_code = ?
-      ORDER BY t.created_at DESC
-    `,
-      )
-      .all(countryCode)
-      .map(this.mapTicketWithBatch) as TicketWithBatch[];
+    try {
+      return db
+        .prepare(
+          `
+        SELECT
+          t.*,
+          tb.country_code, tb.airline_name, tb.flight_date, tb.flight_time, tb.buying_price, tb.agent_name,
+          c.name as country_name, c.flag as country_flag
+        FROM tickets t
+        JOIN ticket_batches tb ON t.batch_id = tb.id
+        LEFT JOIN countries c ON tb.country_code = c.code
+        WHERE tb.country_code = ?
+        ORDER BY t.created_at DESC
+      `,
+        )
+        .all(countryCode)
+        .map(this.mapTicketWithBatch) as TicketWithBatch[];
+    } catch (error) {
+      console.error("Error in TicketRepository.findByCountry():", error);
+      return [];
+    }
   }
 
   static create(
@@ -330,31 +359,49 @@ export class TicketRepository {
     const id = uuidv4();
     const now = new Date().toISOString();
 
-    const stmt = db.prepare(`
-      INSERT INTO tickets (id, batch_id, flight_number, status, selling_price, aircraft, terminal, arrival_time, duration, available_seats, total_seats, locked_until, sold_by, sold_at, created_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `);
+    try {
+      const stmt = db.prepare(`
+        INSERT INTO tickets (id, batch_id, flight_number, status, selling_price, aircraft, terminal, arrival_time, duration, available_seats, total_seats, locked_until, sold_by, sold_at, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `);
 
-    stmt.run(
-      id,
-      ticketData.batch_id,
-      ticketData.flight_number,
-      ticketData.status,
-      ticketData.selling_price,
-      ticketData.aircraft,
-      ticketData.terminal,
-      ticketData.arrival_time,
-      ticketData.duration,
-      ticketData.available_seats,
-      ticketData.total_seats,
-      ticketData.locked_until,
-      ticketData.sold_by,
-      ticketData.sold_at,
-      now,
-      now,
-    );
+      const result = stmt.run(
+        id,
+        ticketData.batch_id,
+        ticketData.flight_number,
+        ticketData.status,
+        ticketData.selling_price,
+        ticketData.aircraft,
+        ticketData.terminal,
+        ticketData.arrival_time,
+        ticketData.duration,
+        ticketData.available_seats,
+        ticketData.total_seats,
+        ticketData.locked_until,
+        ticketData.sold_by,
+        ticketData.sold_at,
+        now,
+        now,
+      );
 
-    return db.prepare("SELECT * FROM tickets WHERE id = ?").get(id) as Ticket;
+      if (!result.changes) {
+        throw new Error("Failed to insert ticket - no rows affected");
+      }
+
+      const ticket = db
+        .prepare("SELECT * FROM tickets WHERE id = ?")
+        .get(id) as Ticket | undefined;
+      if (!ticket) {
+        throw new Error(
+          `Failed to retrieve newly created ticket with id ${id}`,
+        );
+      }
+
+      return ticket;
+    } catch (error) {
+      console.error("Error in TicketRepository.create():", error);
+      throw error;
+    }
   }
 
   static updateStatus(
@@ -755,26 +802,43 @@ export class ActivityLogRepository {
     const id = uuidv4();
     const now = new Date().toISOString();
 
-    const stmt = db.prepare(`
-      INSERT INTO activity_logs (id, user_id, action, entity_type, entity_id, details, ip_address, user_agent, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `);
+    try {
+      const stmt = db.prepare(`
+        INSERT INTO activity_logs (id, user_id, action, entity_type, entity_id, details, ip_address, user_agent, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `);
 
-    stmt.run(
-      id,
-      logData.user_id,
-      logData.action,
-      logData.entity_type,
-      logData.entity_id,
-      logData.details,
-      logData.ip_address,
-      logData.user_agent,
-      now,
-    );
+      const result = stmt.run(
+        id,
+        logData.user_id,
+        logData.action,
+        logData.entity_type,
+        logData.entity_id,
+        logData.details,
+        logData.ip_address,
+        logData.user_agent,
+        now,
+      );
 
-    return db
-      .prepare("SELECT * FROM activity_logs WHERE id = ?")
-      .get(id) as ActivityLog;
+      if (!result.changes) {
+        throw new Error("Failed to insert activity log - no rows affected");
+      }
+
+      const log = db
+        .prepare("SELECT * FROM activity_logs WHERE id = ?")
+        .get(id) as ActivityLog | undefined;
+
+      if (!log) {
+        throw new Error(
+          `Failed to retrieve newly created activity log with id ${id}`,
+        );
+      }
+
+      return log;
+    } catch (error) {
+      console.error("Error in ActivityLogRepository.create():", error);
+      throw error;
+    }
   }
 
   static findByUser(userId: string, limit: number = 50): ActivityLog[] {
